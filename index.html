@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinematic Study Clock</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b14;color:white;
+ font-family:Arial,sans-serif;padding:18px;
+}
+h1{text-align:center;color:#e9bd65;letter-spacing:2px}
+.clock{
+ text-align:center;margin:25px 0;padding:30px 10px;
+ background:linear-gradient(145deg,#202c42,#090d18);
+ border:1px solid #b18a45;border-radius:22px;
+ box-shadow:0 0 25px #c59b4930;
+}
+#time{font-size:55px;font-weight:bold;color:#f4cc7b}
+#date{color:#aaa;margin-top:10px}
+.card{
+ background:#141b2b;border:1px solid #303b50;
+ border-radius:17px;padding:18px;margin:16px 0;
+}
+h2{color:#e8bd70;font-size:19px}
+input,select,button{
+ width:100%;padding:13px;margin:7px 0;
+ border-radius:9px;border:none;font-size:15px;
+}
+input,select{background:#263247;color:white}
+button{
+ background:linear-gradient(90deg,#9c7131,#e5bd70);
+ color:#101522;font-weight:bold;cursor:pointer;
+}
+.poster{
+ min-height:190px;border-radius:15px;padding:25px;
+ display:flex;flex-direction:column;justify-content:center;
+ text-align:center;
+ background:linear-gradient(135deg,#151c2d,#49351d,#101522);
+ border:1px solid #c9a45d;
+}
+.poster h2{font-size:30px;color:#ffda91}
+.poster p{color:#ddd}
+#timer{font-size:42px;text-align:center;color:#f6cf83}
+.small{color:#999;text-align:center;font-size:12px}
+</style>
+</head>
+<body>
+
+<h1>STUDY CLOCK</h1>
+<p class="small">DISCIPLINE • FOCUS • SUCCESS</p>
+
+<div class="clock">
+ <div id="time">00:00:00</div>
+ <div id="date"></div>
+</div>
+
+<div class="card">
+ <h2>📚 Select Subject</h2>
+ <select id="subject" onchange="updatePoster()">
+  <option>Physics</option>
+  <option>Chemistry</option>
+  <option>Biology</option>
+  <option>Higher Mathematics</option>
+  <option>General Mathematics</option>
+  <option>English</option>
+  <option>Bangla</option>
+  <option>Arabic</option>
+  <option>Quran Majid</option>
+  <option>Hadith</option>
+  <option>Akaid & Fiqh</option>
+ </select>
+ <input id="chapter" placeholder="Chapter / Topic লিখো">
+ <button onclick="updatePoster()">UPDATE POSTER</button>
+</div>
+
+<div class="poster">
+ <p>YOUR MISSION TODAY</p>
+ <h2 id="posterTitle">PHYSICS</h2>
+ <p id="posterChapter">FOCUS ON YOUR DREAM</p>
+ <p>NEVER GIVE UP</p>
+</div>
+
+<div class="card">
+ <h2>⏳ Study Timer</h2>
+ <input type="number" id="minutes" placeholder="সময় (মিনিট)" value="50">
+ <div id="timer">50:00</div>
+ <button onclick="startTimer()">START</button>
+ <button onclick="pauseTimer()">PAUSE</button>
+ <button onclick="resetTimer()">RESET</button>
+</div>
+
+<div class="card">
+ <h2>⏰ Custom Alarm</h2>
+ <input type="time" id="alarmTime">
+ <button onclick="setAlarm()">SET ALARM</button>
+ <p id="alarmStatus" class="small">No alarm set</p>
+</div>
+
+<div class="card">
+ <h2>🎯 Daily Study Goal</h2>
+ <input type="number" id="goal" value="10" min="1" max="24">
+ <p class="small">Daily target in hours</p>
+ <button onclick="saveGoal()">SAVE GOAL</button>
+ <p id="goalStatus"></p>
+</div>
+
+<script>
+function updateClock(){
+ let d=new Date();
+ document.getElementById('time').textContent=
+ d.toLocaleTimeString('en-GB');
+ document.getElementById('date').textContent=
+ d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+setInterval(updateClock,1000);
+updateClock();
+
+function updatePoster(){
+ document.getElementById('posterTitle').textContent=
+ document.getElementById('subject').value.toUpperCase();
+ document.getElementById('posterChapter').textContent=
+ document.getElementById('chapter').value || 'FOCUS ON YOUR DREAM';
+}
+
+let remaining=3000, interval=null, running=false;
+
+function displayTimer(){
+ let m=Math.floor(remaining/60);
+ let s=remaining%60;
+ document.getElementById('timer').textContent=
+ String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+document.getElementById('minutes').addEventListener('change',()=>{
+ if(!running){
+ remaining=Math.max(1,Number(document.getElementById('minutes').value))*60;
+ displayTimer();
+ }
+});
+function startTimer(){
+ if(running)return;
+ if(remaining<=0)remaining=Number(document.getElementById('minutes').value)*60;
+ running=true;
+ interval=setInterval(()=>{
+  if(remaining>0){remaining--;displayTimer();}
+  else{
+   pauseTimer();
+   alert('Study session complete! Great job!');
+  }
+ },1000);
+}
+function pauseTimer(){
+ clearInterval(interval);running=false;
+}
+function resetTimer(){
+ pauseTimer();
+ remaining=Math.max(1,Number(document.getElementById('minutes').value))*60;
+ displayTimer();
+}
+
+let alarm=null;
+function setAlarm(){
+ let v=document.getElementById('alarmTime').value;
+ if(!v){alert('Select alarm time');return;}
+ alarm=v;
+ document.getElementById('alarmStatus').textContent='Alarm set: '+v;
+}
+setInterval(()=>{
+ if(alarm){
+ let d=new Date();
+ let now=String(d.getHours()).padStart(2,'0')+':'+
+ String(d.getMinutes()).padStart(2,'0');
+ if(now===alarm && d.getSeconds()===0){
+  alarm=null;
+  alert('⏰ STUDY TIME!');
+  document.getElementById('alarmStatus').textContent='Alarm completed';
+ }
+ }
+},500);
+
+function saveGoal(){
+ let g=document.getElementById('goal').value;
+ localStorage.setItem('studyGoal',g);
+ document.getElementById('goalStatus').textContent='Daily goal saved: '+g+' hours';
+}
+let oldGoal=localStorage.getItem('studyGoal');
+if(oldGoal){
+ document.getElementById('goal').value=oldGoal;
+ document.getElementById('goalStatus').textContent='Daily goal: '+oldGoal+' hours';
+}
+displayTimer();
+</script>
+</body>
+</html>
